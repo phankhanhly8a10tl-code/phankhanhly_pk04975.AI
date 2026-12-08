@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notes — Quản Lý Ghi Chú Cá Nhân</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --sky: #0ea5e9;
+            --navy: #1e1b4b;
+            --danger: #e11d48;
+            --warning: #d97706;
+            --success: #059669;
+            --bg: #f4f7fe;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 20px rgba(79, 70, 229, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 0% 0%, #e0e7ff 0, transparent 36%),
+                radial-gradient(circle at 100% 5%, #e0f2fe 0, transparent 34%),
+                radial-gradient(circle at 85% 95%, #ede9fe 0, transparent 38%),
+                var(--bg);
+            background-attachment: fixed;
+            color: var(--text);
+            margin: 0;
+            padding: 0 18px 80px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1340px;
+            margin: 0 auto;
+        }
+
+        /* ---------- Top bar ---------- */
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 1340px;
+            margin: 0 auto;
+            padding: 12px 0;
+        }
+
+        .brand {
+            font-family: 'Baloo 2', cursive;
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--sky));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand span.ico {
+            -webkit-text-fill-color: initial;
+            font-size: 26px;
+        }
+
+        .search-wrap {
+            flex: 1;
+            position: relative;
+            max-width: 560px;
+        }
+
+        .search {
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 9px 18px 9px 38px;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, .05);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .search:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px 6px 4px 5px;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--navy);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--sky));
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        .bell-btn {
+            position: relative;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            font-size: 18px;
+            display: grid;
+            place-items: center;
+        }
+
+        .bell-btn.ring { animation: ring 0.6s ease-in-out infinite; }
+
+        .bell-badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 17px;
+            height: 17px;
+            border-radius: 9px;
+            display: none;
+            place-items: center;
+        }
+
+        @keyframes ring {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(18deg); }
+            75% { transform: rotate(-18deg); }
+        }
+
+        /* ---------- Compact Hero Banner ---------- */
+        .banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(125deg, #4f46e5 0%, #3b82f6 55%, #0ea5e9 100%);
+            border-radius: 18px;
+            padding: 16px 26px;
+            margin-bottom: 18px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.18);
+        }
+
+        .banner h2 {
+            margin: 0;
+            font-family: 'Baloo 2', cursive;
+            font-size: 24px;
+            line-height: 1.2;
+        }
+
+        .banner h2 span {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1px 10px;
+            border-radius: 8px;
+        }
+
+        .banner p {
+            margin: 4px 0 0;
+            color: #e0e7ff;
+            font-size: 13.5px;
+        }
+
+        .banner-art {
+            font-size: 46px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .2));
+            user-select: none;
+        }
+
+        /* ---------- 3-Column App Layout ---------- */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr) 260px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        /* ---------- Left Navigation Sidebar ---------- */
+        .nav-sidebar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 12px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            padding: 6px 12px 4px;
+        }
+
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 3px;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+        }
+
+        .nav-item .nav-ico {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item .nav-label {
+            flex: 1;
+        }
+
+        .nav-item .nav-count {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: var(--muted);
+        }
+
+        .nav-item.active .nav-count {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 6px;
+        }
+
+        /* ---------- Right Side Panel ---------- */
+        .side-panel {
+            background: rgba(255, 255, 255, .92);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 12px;
+        }
+
+        .side-panel h3 {
+            margin: 0 0 10px;
+            font-family: 'Baloo 2', cursive;
+            font-size: 17px;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rem-item {
+            font-size: 13px;
+            padding: 7px 8px;
+            border-radius: 10px;
+            background: #f8fafc;
+            margin-bottom: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .rem-item small {
+            display: block;
+            color: var(--muted);
+            font-size: 11.5px;
+            margin-top: 2px;
+        }
+
+        .side-note {
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 12.5px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* ---------- Compact Word-style Editor Card ---------- */
+        .editor-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            transition: all 0.2s ease;
+        }
+
+        .editor-card.fullscreen {
+            position: fixed;
+            inset: 14px;
+            z-index: 90;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+        }
+
+        .editor-card.fullscreen .rich-editor {
+            min-height: 0;
+            flex: 1;
+            max-height: none;
+        }
+
+        .title-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .title-input {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--navy);
+            outline: none;
+        }
+
+        .title-input:focus {
+            border-color: var(--primary);
+        }
+
+        .cat-select {
+            width: auto;
+            min-width: 135px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #f8fafc;
+            color: var(--navy);
+            cursor: pointer;
+        }
+
+        /* Quick Action Strip */
+        .quick-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .q-btn {
+            background: transparent;
+            color: var(--primary);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .q-btn:hover {
+            background: var(--primary-soft);
+        }
+
+        /* Word Formatting Toolbar */
+        .word-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            padding: 5px 8px;
+        }
+
+        .wt-select {
+            width: auto;
+            padding: 3px 6px;
+            font-size: 12.5px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .wt-btn {
+            background: #fff;
+            border: 1px solid transparent;
+            color: var(--text);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            min-width: 28px;
+            height: 28px;
+            display: inline-grid;
+            place-items: center;
+        }
+
+        .wt-btn:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: #c7d2fe;
+        }
+
+        .wt-sep {
+            width: 1px;
+            height: 18px;
+            background: var(--border);
+            margin: 0 3px;
+        }
+
+        .color-tool {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 2px 6px;
+            height: 28px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .color-tool input[type="color"] {
+            width: 16px;
+            height: 16px;
+            border: none;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        /* Rich ContentEditable Area */
+        .editor-box-wrap {
+            position: relative;
+            border: 1px solid var(--border);
+            border-radius: 0 0 10px 10px;
+            background: #fff;
+        }
+
+        .rich-editor {
+            min-height: 125px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px 34px 10px 12px;
+            font-size: 14.5px;
+            line-height: 1.55;
+            outline: none;
+            word-break: break-word;
+        }
+
+        .rich-editor:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .expand-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: var(--muted);
+            font-size: 13px;
+            display: grid;
+            place-items: center;
+        }
+
+        .expand-btn:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* Status & Utility Bar */
+        .editor-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 6px 2px 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .status-tools {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .st-icon-btn {
+            background: transparent;
+            color: var(--muted);
+            padding: 4px 7px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .st-icon-btn:hover, .st-icon-btn.recording {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .st-icon-btn.recording {
+            color: var(--danger);
+            animation: ring 0.8s infinite;
+        }
+
+        /* Collapsible Extra Options */
+        .extra-drawer {
+            display: none;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .extra-drawer.open {
+            display: flex;
+        }
+
+        .extra-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="datetime-local"],
+        select {
+            width: 100%;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 13.5px;
+        }
+
+        .share-row { display: flex; gap: 6px; }
+        .share-row button { white-space: nowrap; padding: 7px 12px; font-size: 12.5px; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+
+        .chip {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .chip b { cursor: pointer; margin-left: 4px; color: var(--danger); }
+
+        .editor-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 4px;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #92400e;
+            background: #fef3c7;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-row input {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .toggle-extra-btn {
+            background: #f1f5f9;
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+        }
+
+        .toggle-extra-btn:hover {
+            background: #e2e8f0;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13.5px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: #fff;
+            display: none;
+        }
+
+        /* ---------- Toolbar & Notes Grid ---------- */
+        .toolbar {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 9px 14px;
+            margin-bottom: 14px;
+            font-size: 13.5px;
+        }
+
+        .toolbar-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .toolbar select {
+            width: auto;
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+
+        .filter-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .note-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .note-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.09);
+        }
+
+        .note-card.important {
+            background: var(--mbg, #fefce8);
+            border-color: var(--mc, #facc15);
+            border-left: 5px solid var(--mc, #facc15);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .note-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            margin: 0;
+            word-break: break-word;
+            color: var(--navy);
+        }
+
+        .badge-important {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .note-cat-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 1px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .note-content {
+            font-size: 13.5px;
+            color: #334155;
+            word-break: break-word;
+            flex-grow: 1;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            max-height: 160px;
+            overflow: hidden;
+        }
+
+        .note-content p, .note-content ul, .note-content ol {
+            margin: 0 0 4px;
+        }
+
+        .note-meta { font-size: 11.5px; color: var(--primary); margin-bottom: 8px; }
+        .note-meta.due { color: var(--danger); font-weight: 700; }
+
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(226, 232, 240, 0.8);
+            padding-top: 8px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-star {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .btn-star.active {
+            background: var(--mbg, #fef08a);
+            color: var(--mc, #854d0e);
+        }
+
+        .btn-edit {
+            background: #fef3c7;
+            color: #b45309;
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .btn-delete {
+            background: #ffe4e6;
+            color: var(--danger);
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .btn-restore {
+            background: #d1fae5;
+            color: var(--success);
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            grid-column: 1 / -1;
+            padding: 36px 16px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+        }
+
+        /* ---------- Toast nhắc hẹn ---------- */
+        #toasts {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 320px;
+        }
+
+        .toast {
+            background: #fff;
+            border-left: 5px solid var(--primary);
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 10px 28px rgba(30, 27, 75, .2);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .toast .ic { font-size: 22px; animation: ring .6s 4; }
+        .toast-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+        .toast button { padding: 4px 10px; background: var(--primary-soft); color: var(--primary); font-size: 12px; }
+        .toast .t-snooze { background: #fef3c7; color: #92400e; }
+
+        /* ---------- Đăng nhập / Đăng ký ---------- */
+        #auth {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            place-items: center;
+            padding: 20px;
+            background:
+                radial-gradient(circle at 15% 10%, #e0e7ff 0, transparent 42%),
+                radial-gradient(circle at 90% 90%, #bae6fd 0, transparent 42%),
+                #f4f7fe;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 390px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: 0 14px 38px rgba(79, 70, 229, .16);
+            text-align: center;
+        }
+
+        .auth-card h2 { font-family: 'Baloo 2', cursive; color: var(--navy); margin: 4px 0 2px; font-size: 28px; }
+        .auth-card p { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+        .auth-card form { text-align: left; }
+        .auth-card .form-group { margin-bottom: 10px; }
+        .auth-card .btn-primary { width: 100%; margin-top: 4px; padding: 10px; }
+        .auth-switch { margin-top: 14px; font-size: 13.5px; }
+        .auth-switch a { color: var(--primary); font-weight: 700; cursor: pointer; }
+        .auth-err { color: var(--danger); font-size: 12.5px; min-height: 16px; margin-bottom: 6px; }
+        .auth-forgot { text-align: right; margin: -2px 0 8px; font-size: 12.5px; }
+        .auth-forgot a { color: var(--primary); font-weight: 700; cursor: pointer; }
+
+        .mark-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+        .mark-opt {
+            background: var(--mbg);
+            color: var(--mc);
+            border: 2px solid transparent;
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        .mark-opt.sel { border-color: var(--mc); box-shadow: 0 0 0 2px var(--mbg); }
+
+        /* ---------- Hình ảnh ---------- */
+        .img-previews { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .img-thumb { position: relative; }
+        .img-thumb img { width: 64px; height: 64px; object-fit: cover; border-radius: 9px; border: 1px solid var(--border); cursor: zoom-in; }
+        .img-thumb b {
+            position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%;
+            background: var(--danger); color: #fff; display: grid; place-items: center; font-size: 12px; cursor: pointer;
+        }
+        .note-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-bottom: 8px; }
+        .note-imgs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; }
+        #lightbox {
+            position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center;
+            background: rgba(15, 23, 42, .85); padding: 20px; cursor: zoom-out;
+        }
+        #lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+
+        /* ---------- Trợ lý ảo ---------- */
+        .ai-fab {
+            position: fixed; right: 18px; bottom: 18px; width: 52px; height: 52px; padding: 0;
+            border-radius: 50%; font-size: 24px; color: #fff; z-index: 60;
+            background: linear-gradient(135deg, var(--primary), var(--sky));
+            box-shadow: 0 8px 22px rgba(79, 70, 229, .35);
+        }
+        .ai-panel {
+            position: fixed; right: 18px; bottom: 80px; width: 350px; max-width: calc(100vw - 24px);
+            height: 470px; max-height: calc(100vh - 105px); z-index: 60;
+            background: #fff; border: 1px solid var(--border); border-radius: 18px;
+            box-shadow: 0 16px 44px rgba(15, 23, 42, .24);
+            display: none; flex-direction: column; overflow: hidden;
+        }
+        .ai-panel.open { display: flex; }
+        .ai-head {
+            display: flex; align-items: center; gap: 8px; padding: 11px 14px; color: #fff;
+            background: linear-gradient(120deg, var(--primary), var(--sky));
+        }
+        .ai-head b { flex: 1; font-family: 'Baloo 2', cursive; font-size: 16px; }
+        .ai-head button { background: rgba(255, 255, 255, .22); color: #fff; padding: 3px 9px; font-size: 11.5px; }
+        .ai-msgs {
+            flex: 1; overflow-y: auto; padding: 12px; background: var(--bg);
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .ai-msg {
+            max-width: 85%; padding: 8px 12px; border-radius: 14px; font-size: 13.5px;
+            line-height: 1.45; word-break: break-word; white-space: pre-wrap;
+        }
+        .ai-msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+        .ai-msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+        .ai-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; background: #fff; }
+        .ai-chips button { white-space: nowrap; background: var(--primary-soft); color: var(--primary); font-size: 11.5px; padding: 4px 9px; }
+        .ai-form { display: flex; gap: 6px; padding: 9px 12px; background: #fff; }
+        .ai-form input { flex: 1; min-width: 0; border-radius: 999px; }
+
+        @media (max-width: 1080px) {
+            .app-grid { grid-template-columns: 210px minmax(0, 1fr); }
+            .side-panel { grid-column: 1 / -1; position: static; }
+        }
+
+        @media (max-width: 760px) {
+            .app-grid { grid-template-columns: 1fr; }
+            .nav-sidebar { position: static; display: flex; overflow-x: auto; gap: 6px; padding: 8px; }
+            .nav-section-title, .nav-divider { display: none; }
+            .nav-item { width: auto; white-space: nowrap; margin: 0; padding: 7px 11px; }
+            .extra-grid { grid-template-columns: 1fr; }
+            .user-chip span.nm { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Màn hình đăng nhập / đăng ký -->
+    <div id="auth">
+        <div class="auth-card">
+            <div style="font-size:44px">📒✨</div>
+            <h2>My Notes</h2>
+            <p id="auth-sub">Đăng nhập để tiếp tục</p>
+            <form onsubmit="return submitAuth(event)">
+                <div class="form-group" id="f-name" style="display:none">
+                    <label class="form-label">Họ tên</label>
+                    <input type="text" id="a-name" placeholder="Nguyễn Văn A">
+                </div>
+                <div class="form-group" id="f-email" style="display:none">
+                    <label class="form-label">Gmail</label>
+                    <input type="email" id="a-email" placeholder="ban@gmail.com">
+                </div>
+                <div class="form-group" id="f-phone" style="display:none">
+                    <label class="form-label">Số điện thoại</label>
+                    <input type="tel" id="a-phone" placeholder="0901234567">
+                </div>
+                <div class="form-group" id="f-id">
+                    <label class="form-label">Gmail hoặc số điện thoại</label>
+                    <input type="text" id="a-id" placeholder="ban@gmail.com / 0901234567">
+                </div>
+                <div class="form-group" id="f-fgemail" style="display:none">
+                    <label class="form-label">Gmail đã đăng ký</label>
+                    <input type="text" id="a-fgemail" placeholder="ban@gmail.com">
+                </div>
+                <div class="form-group" id="f-code" style="display:none">
+                    <label class="form-label" id="code-label">Mã xác nhận (6 số)</label>
+                    <input type="text" id="a-code" autocomplete="off">
+                </div>
+                <div class="form-group" id="f-newpass" style="display:none">
+                    <label class="form-label">Mật khẩu mới</label>
+                    <input type="password" id="a-newpass" placeholder="Ít nhất 6 ký tự">
+                </div>
+                <div class="form-group" id="f-newpass2" style="display:none">
+                    <label class="form-label">Nhập lại mật khẩu mới</label>
+                    <input type="password" id="a-newpass2">
+                </div>
+                <div class="form-group" id="f-pass">
+                    <label class="form-label">Mật khẩu</label>
+                    <input type="password" id="a-pass" placeholder="Ít nhất 6 ký tự">
+                </div>
+                <div class="auth-forgot" id="f-forgot"><a onclick="setMode('forgot')">Quên mật khẩu?</a></div>
+                <div class="auth-err" id="auth-err"></div>
+                <button class="btn-primary" type="submit" id="auth-btn">Đăng nhập</button>
+            </form>
+            <div class="auth-switch" id="auth-switch">Chưa có tài khoản? <a onclick="setMode('register')">Đăng ký</a></div>
+        </div>
+    </div>
+
+    <div id="toasts"></div>
+    <div id="lightbox" onclick="this.style.display='none'"><img id="lightbox-img" alt=""></div>
+
+    <!-- Input file ẩn cho thanh công cụ -->
+    <input type="file" id="img-input" accept="image/*" multiple style="display:none" onchange="addImages(this.files); this.value=''">
+    <input type="file" id="doc-input" accept=".txt,.md,.html,.htm" style="display:none" onchange="importDocFile(this.files[0]); this.value=''">
+
+    <div id="app" style="display:none">
+        <div class="topbar">
+            <div class="brand"><span class="ico">📒</span> My Notes</div>
+            <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search" id="search-input" placeholder="Tìm kiếm tiêu đề, nội dung ghi chú..." oninput="renderNotes()">
+            </div>
+            <div class="topbar-right">
+                <button class="bell-btn" id="bell-btn" title="Nhắc hẹn" onclick="showDue()">🔔<span class="bell-badge" id="bell-badge">0</span></button>
+                <div class="user-chip">
+                    <div class="avatar">👤</div>
+                    <span class="nm" id="user-name"></span>
+                    <button class="btn-logout" onclick="logout()">Đăng xuất</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="banner">
+                <div>
+                    <h2>Sổ Tay Trực Tuyến — <span>Take Notes, Achieve More!</span></h2>
+                    <p>Ghi chú thông minh, định dạng chuẩn Word, nhắc hẹn & chia sẻ ngay trên trình duyệt ✨</p>
+                </div>
+                <div class="banner-art">📝✨</div>
+            </div>
+
+            <div class="app-grid">
+                <!-- Cột 1: Sidebar Danh mục -->
+                <aside class="nav-sidebar">
+                    <div class="nav-section-title">Quản lý</div>
+                    <button class="nav-item active" data-nav="all" onclick="setNav('all')">
+                        <span class="nav-ico">📚</span><span class="nav-label">Tất cả ghi chú</span><span class="nav-count" id="cnt-all">0</span>
+                    </button>
+                    <button class="nav-item" data-nav="shared" onclick="setNav('shared')">
+                        <span class="nav-ico">👥</span><span class="nav-label">Đã chia sẻ</span><span class="nav-count" id="cnt-shared">0</span>
+                    </button>
+                    <button class="nav-item" data-nav="reminders" onclick="setNav('reminders')">
+                        <span class="nav-ico">🔔</span><span class="nav-label">Lịch nhắc hẹn</span><span class="nav-count" id="cnt-reminders">0</span>
+                    </button>
+                    <button class="nav-item" data-nav="favorite" onclick="setNav('favorite')">
+                        <span class="nav-ico">⭐</span><span class="nav-label">Yêu thích</span><span class="nav-count" id="cnt-favorite">0</span>
+                    </button>
+
+                    <div class="nav-divider"></div>
+                    <div class="nav-section-title">Thư mục</div>
+                    <button class="nav-item" data-nav="personal" onclick="setNav('personal')">
+                        <span class="nav-ico">👤</span><span class="nav-label">Cá nhân</span><span class="nav-count" id="cnt-personal">0</span>
+                    </button>
+                    <button class="nav-item" data-nav="work" onclick="setNav('work')">
+                        <span class="nav-ico">💼</span><span class="nav-label">Công việc</span><span class="nav-count" id="cnt-work">0</span>
+                    </button>
+                    <button class="nav-item" data-nav="ideas" onclick="setNav('ideas')">
+                        <span class="nav-ico">💡</span><span class="nav-label">Ý tưởng</span><span class="nav-count" id="cnt-ideas">0</span>
+                    </button>
+
+                    <div class="nav-divider"></div>
+                    <button class="nav-item" data-nav="trash" onclick="setNav('trash')">
+                        <span class="nav-ico">🗑️</span><span class="nav-label">Thùng rác</span><span class="nav-count" id="cnt-trash">0</span>
+                    </button>
+                </aside>
+
+                <!-- Cột 2: Soạn thảo chuẩn Word + Danh sách ghi chú -->
+                <main>
+                    <div class="editor-card" id="editor-card">
+                        <input type="hidden" id="note-id">
+                        <div class="title-row">
+                            <input type="text" class="title-input" id="note-title" placeholder="Tiêu đề ghi chú...">
+                            <select class="cat-select" id="note-category" title="Chọn thư mục">
+                                <option value="personal">👤 Cá nhân</option>
+                                <option value="work">💼 Công việc</option>
+                                <option value="ideas">💡 Ý tưởng</option>
+                            </select>
+                        </div>
+
+                        <!-- Thanh công cụ nhanh -->
+                        <div class="quick-strip">
+                            <button type="button" class="q-btn" onclick="resetForm()">📄 Ghi chú mới</button>
+                            <button type="button" class="q-btn" onclick="document.getElementById('doc-input').click()">📥 Nhập tài liệu</button>
+                            <button type="button" class="q-btn" onclick="document.getElementById('img-input').click()">📎 Đính kèm ảnh</button>
+                            <button type="button" class="q-btn" onclick="toggleAssistant()">🤖 AI Chat</button>
+                            <button type="button" class="q-btn" onclick="toggleExtraDrawer(true)">🔗 Chia sẻ & Nhắc hẹn</button>
+                        </div>
+
+                        <!-- Thanh định dạng văn bản giống Microsoft Word -->
+                        <div class="word-toolbar" onmousedown="if(event.target.tagName!=='SELECT'&&event.target.tagName!=='INPUT')event.preventDefault()">
+                            <select class="wt-select" onchange="execCmd('fontName', this.value)" title="Phông chữ">
+                                <option value="Nunito">Nunito</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Arial">Arial</option>
+                                <option value="Georgia">Georgia</option>
+                                <option value="Courier New">Courier New</option>
+                            </select>
+                            <select class="wt-select" onchange="execCmd('fontSize', this.value)" title="Cỡ chữ">
+                                <option value="3">Cỡ thường</option>
+                                <option value="1">Rất nhỏ</option>
+                                <option value="2">Nhỏ</option>
+                                <option value="4">Vừa</option>
+                                <option value="5">Lớn</option>
+                                <option value="6">Rất lớn</option>
+                            </select>
+
+                            <span class="wt-sep"></span>
+                            <button type="button" class="wt-btn" onclick="execCmd('bold')" title="In đậm (Ctrl+B)"><b>B</b></button>
+                            <button type="button" class="wt-btn" onclick="execCmd('italic')" title="In nghiêng (Ctrl+I)"><i>I</i></button>
+                            <button type="button" class="wt-btn" onclick="execCmd('underline')" title="Gạch chân (Ctrl+U)"><u>U</u></button>
+                            <button type="button" class="wt-btn" onclick="execCmd('strikeThrough')" title="Gạch ngang"><s>S</s></button>
+
+                            <span class="wt-sep"></span>
+                            <label class="color-tool" title="Màu chữ">
+                                <span style="color:#e11d48">A</span>
+                                <input type="color" value="#1e293b" oninput="execCmd('foreColor', this.value)">
+                            </label>
+                            <label class="color-tool" title="Màu tô nền chữ (Highlight)">
+                                <span>🖍️</span>
+                                <input type="color" value="#fef08a" oninput="execCmd('hiliteColor', this.value)">
+                            </label>
+
+                            <span class="wt-sep"></span>
+                            <button type="button" class="wt-btn" onclick="execCmd('justifyLeft')" title="Căn trái">≡</button>
+                            <button type="button" class="wt-btn" onclick="execCmd('justifyCenter')" title="Căn giữa">≣</button>
+                            <button type="button" class="wt-btn" onclick="execCmd('justifyRight')" title="Căn phải">≢</button>
+                            <button type="button" class="wt-btn" onclick="execCmd('insertUnorderedList')" title="Danh sách chấm">•≡</button>
+                            <button type="button" class="wt-btn" onclick="execCmd('insertOrderedList')" title="Danh sách số">1.</button>
+                            <button type="button" class="wt-btn" onclick="execCmd('removeFormat')" title="Xóa định dạng">🧹</button>
+                        </div>
+
+                        <!-- Vùng nhập nội dung gọn gàng -->
+                        <div class="editor-box-wrap">
+                            <div id="note-content" class="rich-editor" contenteditable="true"
+                                 data-placeholder="Nhập nội dung ghi chú (có thể dán ảnh trực tiếp hoặc định dạng như Word)..."
+                                 oninput="updateEditorStats()" onpaste="pasteImg(event)"></div>
+                            <button type="button" class="expand-btn" title="Mở rộng / Thu nhỏ khung soạn" onclick="toggleFullscreenEditor()">⤢</button>
+                        </div>
+
+                        <!-- Ảnh đính kèm xem trước -->
+                        <div class="img-previews" id="img-preview"></div>
+
+                        <!-- Thanh trạng thái Từ / Ký tự / Dòng + Công cụ phụ -->
+                        <div class="editor-status">
+                            <span id="editor-stats">Từ 0 &nbsp;·&nbsp; Ký tự 0 &nbsp;·&nbsp; Dòng 0</span>
+                            <div class="status-tools">
+                                <button type="button" class="st-icon-btn" id="mic-btn" title="Nhập liệu bằng giọng nói" onclick="toggleDictation()">🎤</button>
+                                <button type="button" class="st-icon-btn" title="Sao chép nội dung" onclick="copyEditorText()">📋</button>
+                                <button type="button" class="st-icon-btn" title="In ghi chú" onclick="printCurrentNote()">🖨️</button>
+                            </div>
+                        </div>
+
+                        <!-- Ngăn mở rộng: Hẹn giờ, Chia sẻ, Chọn màu nhãn quan trọng -->
+                        <div class="extra-drawer" id="extra-drawer">
+                            <div class="extra-grid">
+                                <div>
+                                    <label class="form-label" for="note-remind">🔔 Ngày giờ hẹn nhắc</label>
+                                    <input type="datetime-local" id="note-remind">
+                                </div>
+                                <div>
+                                    <label class="form-label">👥 Chia sẻ qua Gmail / SĐT</label>
+                                    <div class="share-row">
+                                        <input type="text" id="share-input" placeholder="ban@gmail.com hoặc 090..." onkeydown="if(event.key==='Enter'){event.preventDefault();addShare();}">
+                                        <button type="button" class="btn-primary" onclick="addShare()">Thêm</button>
+                                    </div>
+                                    <div class="chips" id="share-chips"></div>
+                                </div>
+                            </div>
+                            <div id="mark-group" style="display:none">
+                                <label class="form-label">🎨 Chọn màu & ký hiệu nhãn quan trọng</label>
+                                <div class="mark-picker" id="mark-picker"></div>
+                            </div>
+                        </div>
+
+                        <!-- Chân khung soạn thảo -->
+                        <div class="editor-footer">
+                            <div class="footer-left">
+                                <label class="checkbox-row">
+                                    <input type="checkbox" id="note-important" onchange="toggleMarkGroup()">
+                                    <span>⭐ Yêu thích / Quan trọng</span>
+                                </label>
+                                <button type="button" class="toggle-extra-btn" onclick="toggleExtraDrawer()">⚙️ Hẹn giờ & Chia sẻ</button>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="btn-secondary" id="cancel-btn" onclick="resetForm()">Hủy sửa</button>
+                                <button type="button" class="btn-primary" id="save-btn" onclick="saveNote()">Lưu Ghi Chú</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thanh lọc & sắp xếp -->
+                    <div class="toolbar">
+                        <span>
+                            <strong id="view-title">Tất cả ghi chú:</strong> <span id="note-count">0</span> mục
+                            (<span id="important-count">0</span> yêu thích)
+                        </span>
+                        <div class="toolbar-controls">
+                            <label class="filter-label">
+                                <input type="checkbox" id="only-important" onchange="renderNotes()">
+                                <span>Chỉ hiện yêu thích</span>
+                            </label>
+                            <div>
+                                <label for="sort-select">Sắp xếp: </label>
+                                <select id="sort-select" onchange="renderNotes()">
+                                    <option value="important_newest">Yêu thích trước → Mới nhất</option>
+                                    <option value="newest">Mới nhất trước</option>
+                                    <option value="oldest">Cũ nhất trước</option>
+                                    <option value="az">Tiêu đề (A → Z)</option>
+                                    <option value="za">Tiêu đề (Z → A)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notes-grid" id="notes-container"></div>
+                </main>
+
+                <!-- Cột 3: Nhắc hẹn hôm nay -->
+                <aside class="side-panel">
+                    <h3>🔔 Nhắc hẹn hôm nay</h3>
+                    <div id="reminder-list"></div>
+                    <div class="side-note">Chúc bạn một ngày làm việc hiệu quả! 💙</div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- Trợ lý ảo -->
+        <button class="ai-fab" id="ai-fab" title="Trợ lý ảo" onclick="toggleAssistant()">🤖</button>
+        <div class="ai-panel" id="ai-panel">
+            <div class="ai-head">
+                <span style="font-size:20px">🤖</span><b>Trợ lý ghi chú AI</b>
+                <button type="button" onclick="clearChat()" title="Xóa lịch sử trò chuyện">Xóa</button>
+                <button type="button" onclick="toggleAssistant()">✕</button>
+            </div>
+            <div class="ai-msgs" id="ai-msgs"></div>
+            <div class="ai-chips">
+                <button type="button" onclick="runChat('Hôm nay có gì?')">📅 Hôm nay có gì?</button>
+                <button type="button" onclick="runChat('Ghi chú quan trọng')">⭐ Yêu thích</button>
+                <button type="button" onclick="runChat('Tóm tắt')">📊 Tóm tắt</button>
+                <button type="button" onclick="runChat('Trợ giúp')">❓ Trợ giúp</button>
+            </div>
+            <form class="ai-form" onsubmit="return sendChat(event)">
+                <input type="text" id="ai-input" placeholder="Nhập yêu cầu cho trợ lý..." autocomplete="off">
+                <button class="btn-primary" type="submit">Gửi</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "personal_notes_data";
+        const USERS_KEY = "personal_notes_users";
+        const SESSION_KEY = "personal_notes_session";
+        let currentUser = null;
+        let currentNav = "all";
+        let formShare = [];
+        let formImages = [];
+        let authMode = "login";
+        let activeAlerts = [];
+
+        const CAT_LABELS = {
+            personal: "👤 Cá nhân",
+            work: "💼 Công việc",
+            ideas: "💡 Ý tưởng"
+        };
+
+        const NAV_TITLES = {
+            all: "Tất cả ghi chú",
+            shared: "Ghi chú đã chia sẻ",
+            reminders: "Lịch nhắc hẹn",
+            favorite: "Ghi chú yêu thích",
+            personal: "Thư mục Cá nhân",
+            work: "Thư mục Công việc",
+            ideas: "Thư mục Ý tưởng",
+            trash: "Thùng rác"
+        };
+
+        /* ================= Trình soạn thảo Word ================= */
+        function execCmd(cmd, val = null) {
+            document.getElementById("note-content").focus();
+            document.execCommand(cmd, false, val);
+            updateEditorStats();
+        }
+
+        function getEditorPlainText() {
+            const el = document.getElementById("note-content");
+            return (el.innerText || "").replace(/\u00A0/g, " ");
+        }
+
+        function updateEditorStats() {
+            const txt = getEditorPlainText().trim();
+            const words = txt ? txt.split(/\s+/).length : 0;
+            const chars = txt.length;
+            const lines = txt ? txt.split(/\n+/).length : 0;
+            document.getElementById("editor-stats").innerHTML =
+                `Từ <b>${words}</b> &nbsp;·&nbsp; Ký tự <b>${chars}</b> &nbsp;·&nbsp; Dòng <b>${lines}</b>`;
+        }
+
+        function toggleFullscreenEditor() {
+            document.getElementById("editor-card").classList.toggle("fullscreen");
+        }
+
+        function toggleExtraDrawer(forceOpen) {
+            const el = document.getElementById("extra-drawer");
+            if (typeof forceOpen === "boolean") el.classList.toggle("open", forceOpen);
+            else el.classList.toggle("open");
+        }
+
+        function copyEditorText() {
+            const txt = getEditorPlainText().trim();
+            if (!txt) return alert("Chưa có nội dung để sao chép!");
+            navigator.clipboard.writeText(txt).then(() => infoToast("📋", "<b>Đã sao chép nội dung</b>", null, null, 2500));
+        }
+
+        function printCurrentNote() {
+            const title = document.getElementById("note-title").value.trim() || "Ghi chú cá nhân";
+            const html = document.getElementById("note-content").innerHTML;
+            const w = window.open("", "_blank");
+            w.document.write(`<html><head><title>${escapeHTML(title)}</title><style>body{font-family:sans-serif;padding:30px;line-height:1.6}</style></head><body><h2>${escapeHTML(title)}</h2><hr>${html}</body></html>`);
+            w.document.close();
+            w.print();
+        }
+
+        function importDocFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                if (!document.getElementById("note-title").value.trim()) {
+                    document.getElementById("note-title").value = file.name.replace(/\.[^.]+$/, "");
+                }
+                const editor = document.getElementById("note-content");
+                if (file.name.endsWith(".html") || file.name.endsWith(".htm")) {
+                    editor.innerHTML = reader.result;
+                } else {
+                    editor.innerText = reader.result;
+                }
+                updateEditorStats();
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+
+        let recognition = null;
+        function toggleDictation() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return alert("Trình duyệt của bạn chưa hỗ trợ nhập liệu giọng nói.");
+            const btn = document.getElementById("mic-btn");
+            if (recognition) {
+                recognition.stop();
+                return;
+            }
+            recognition = new SR();
+            recognition.lang = "vi-VN";
+            recognition.interimResults = false;
+            btn.classList.add("recording");
+            recognition.onresult = e => {
+                const transcript = e.results[0][0].transcript;
+                execCmd("insertText", transcript + " ");
+            };
+            recognition.onend = () => {
+                btn.classList.remove("recording");
+                recognition = null;
+            };
+            recognition.start();
+        }
+
+        /* ================= Điều hướng Sidebar ================= */
+        function setNav(nav) {
+            currentNav = nav;
+            document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
+            document.getElementById("view-title").textContent = (NAV_TITLES[nav] || "Ghi chú") + ":";
+            if (["personal", "work", "ideas"].includes(nav) && !document.getElementById("note-id").value) {
+                document.getElementById("note-category").value = nav;
+            }
+            renderNotes();
+        }
+
+        function updateNavCounts() {
+            const allVis = visibleNotes();
+            const active = allVis.filter(n => !n.deleted);
+            const trash = allVis.filter(n => n.deleted && n.ownerId === currentUser.id);
+            document.getElementById("cnt-all").textContent = active.length;
+            document.getElementById("cnt-shared").textContent = active.filter(n => n.ownerId !== currentUser.id || (n.sharedWith && n.sharedWith.length)).length;
+            document.getElementById("cnt-reminders").textContent = active.filter(n => n.remindAt).length;
+            document.getElementById("cnt-favorite").textContent = active.filter(n => n.important).length;
+            document.getElementById("cnt-personal").textContent = active.filter(n => (n.category || "personal") === "personal").length;
+            document.getElementById("cnt-work").textContent = active.filter(n => n.category === "work").length;
+            document.getElementById("cnt-ideas").textContent = active.filter(n => n.category === "ideas").length;
+            document.getElementById("cnt-trash").textContent = trash.length;
+        }
+
+        /* ================= Tài khoản ================= */
+        function getUsers() {
+            const raw = localStorage.getItem(USERS_KEY);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function hashPass(s) {
+            let h = 5381;
+            for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+            return String(h);
+        }
+
+        function normPhone(p) {
+            let d = String(p).replace(/[^\d+]/g, "");
+            if (d.startsWith("+84")) d = "0" + d.slice(3);
+            else if (d.startsWith("84") && d.length >= 11) d = "0" + d.slice(2);
+            return d.replace(/\D/g, "");
+        }
+
+        function normContact(v) {
+            v = String(v).trim();
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return v.toLowerCase();
+            const p = normPhone(v);
+            return /^0\d{8,10}$/.test(p) ? p : null;
+        }
+
+        function setMode(mode) {
+            authMode = mode;
+            const show = (id, on) => document.getElementById(id).style.display = on ? "block" : "none";
+            const reg = mode === "register", log = mode === "login", fg = mode === "forgot", rs = mode === "reset";
+            show("f-name", reg); show("f-email", reg); show("f-phone", reg);
+            show("f-id", log); show("f-pass", log || reg); show("f-forgot", log);
+            show("f-fgemail", fg); show("f-code", rs); show("f-newpass", rs); show("f-newpass2", rs);
+            document.getElementById("auth-sub").textContent =
+                { login: "Đăng nhập để tiếp tục", register: "Tạo tài khoản mới", forgot: "Nhập Gmail đã đăng ký để lấy lại mật khẩu",
+                  reset: resetCtx && resetCtx.via === "phone" ? "Xác minh bằng số điện thoại đã đăng ký" : "Mã xác nhận đã được gửi tới Gmail của bạn" }[mode];
+            document.getElementById("auth-btn").textContent =
+                { login: "Đăng nhập", register: "Đăng ký", forgot: "Gửi mã xác nhận", reset: "Đặt lại mật khẩu" }[mode];
+            document.getElementById("auth-switch").innerHTML = log
+                ? 'Chưa có tài khoản? <a onclick="setMode(\'register\')">Đăng ký</a>'
+                : reg ? 'Đã có tài khoản? <a onclick="setMode(\'login\')">Đăng nhập</a>'
+                : '<a onclick="setMode(\'login\')">← Quay lại đăng nhập</a>';
+            if (rs) {
+                const phone = resetCtx && resetCtx.via === "phone";
+                document.getElementById("code-label").textContent = phone ? "Số điện thoại đã đăng ký" : "Mã xác nhận (6 số)";
+                document.getElementById("a-code").placeholder = phone ? "0901234567" : "123456";
+                ["a-code", "a-newpass", "a-newpass2"].forEach(i => document.getElementById(i).value = "");
+            }
+            const err = document.getElementById("auth-err");
+            err.textContent = ""; err.style.color = "";
+        }
+
+        /* ---- Quên mật khẩu ---- */
+        let resetCtx = null;
+        const genCode = () => String(Math.floor(100000 + Math.random() * 900000));
+
+        async function sendRawEmail(to, subject, message) {
+            const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    service_id: EMAIL_CFG.serviceId, template_id: EMAIL_CFG.templateId, user_id: EMAIL_CFG.publicKey,
+                    template_params: { to_email: to, subject, message, from_name: "My Notes", reply_to: "",
+                        note_title: subject, note_content: message, remind_at: "", app_url: location.href.split("#")[0] }
+                })
+            });
+            if (!res.ok) throw new Error(await res.text());
+        }
+
+        async function forgotSendCode(user) {
+            const btn = document.getElementById("auth-btn"), err = document.getElementById("auth-err");
+            btn.disabled = true; btn.textContent = "Đang gửi...";
+            try {
+                const code = genCode();
+                await sendRawEmail(user.email, "Mã đặt lại mật khẩu My Notes",
+                    `Mã xác nhận của bạn là: ${code}\nMã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu, hãy bỏ qua thư này.`);
+                resetCtx = { uid: user.id, via: "email", code, exp: Date.now() + 600000, tries: 0 };
+                setMode("reset");
+            } catch (e) {
+                err.textContent = "Gửi thư thất bại, vui lòng thử lại sau.";
+                btn.textContent = "Gửi mã xác nhận";
+            } finally { btn.disabled = false; }
+        }
+
+        function submitForgot() {
+            const err = document.getElementById("auth-err");
+            err.style.color = "";
+            if (authMode === "forgot") {
+                const email = normContact(document.getElementById("a-fgemail").value);
+                const user = email && email.includes("@") ? getUsers().find(u => u.email === email) : null;
+                if (!user) { err.textContent = "Không tìm thấy tài khoản với Gmail này."; return; }
+                if (emailReady()) { forgotSendCode(user); return; }
+                if (!user.phone) { err.textContent = "Tài khoản này chưa có số điện thoại để xác minh, và trang chưa bật gửi email."; return; }
+                resetCtx = { uid: user.id, via: "phone", tries: 0 };
+                setMode("reset");
+                return;
+            }
+            if (!resetCtx) { setMode("forgot"); return; }
+            const users = getUsers();
+            const user = users.find(u => u.id === resetCtx.uid);
+            const val = document.getElementById("a-code").value.trim();
+            const np = document.getElementById("a-newpass").value;
+            const np2 = document.getElementById("a-newpass2").value;
+            if (++resetCtx.tries > 5) { resetCtx = null; setMode("forgot"); err.textContent = "Nhập sai quá nhiều lần, hãy thử lại từ đầu."; return; }
+            if (resetCtx.via === "email") {
+                if (Date.now() > resetCtx.exp) { resetCtx = null; setMode("forgot"); err.textContent = "Mã đã hết hạn, hãy gửi mã mới."; return; }
+                if (val !== resetCtx.code) { err.textContent = "Mã xác nhận không đúng."; return; }
+            } else if (!user || normContact(val) !== user.phone) {
+                err.textContent = "Số điện thoại không khớp với tài khoản."; return;
+            }
+            if (np.length < 6) { err.textContent = "Mật khẩu mới phải có ít nhất 6 ký tự."; return; }
+            if (np !== np2) { err.textContent = "Hai mật khẩu không giống nhau."; return; }
+            user.pass = hashPass(np);
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            resetCtx = null;
+            setMode("login");
+            err.textContent = "✅ Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.";
+            err.style.color = "#16a34a";
+        }
+
+        function submitAuth(e) {
+            e.preventDefault();
+            const err = document.getElementById("auth-err");
+            if (authMode === "forgot" || authMode === "reset") { submitForgot(); return false; }
+            const pass = document.getElementById("a-pass").value;
+            const users = getUsers();
+            if (pass.length < 6) { err.textContent = "Mật khẩu phải có ít nhất 6 ký tự."; return false; }
+
+            if (authMode === "register") {
+                const name = document.getElementById("a-name").value.trim();
+                const email = normContact(document.getElementById("a-email").value);
+                const phoneRaw = document.getElementById("a-phone").value.trim();
+                const phone = phoneRaw ? normContact(phoneRaw) : "";
+                if (!name) { err.textContent = "Vui lòng nhập họ tên."; return false; }
+                if (!email || !email.includes("@")) { err.textContent = "Gmail không hợp lệ."; return false; }
+                if (phoneRaw && (!phone || phone.includes("@"))) { err.textContent = "Số điện thoại không hợp lệ."; return false; }
+                if (users.some(u => u.email === email || (phone && u.phone === phone))) {
+                    err.textContent = "Gmail hoặc số điện thoại đã được đăng ký."; return false;
+                }
+                const user = { id: Date.now(), name, email, phone, pass: hashPass(pass) };
+                users.push(user);
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+                startSession(user);
+            } else {
+                const key = normContact(document.getElementById("a-id").value);
+                const user = key && users.find(u => (u.email === key || u.phone === key) && u.pass === hashPass(pass));
+                if (!user) { err.textContent = "Sai tài khoản hoặc mật khẩu."; return false; }
+                startSession(user);
+            }
+            return false;
+        }
+
+        function startSession(user) {
+            localStorage.setItem(SESSION_KEY, String(user.id));
+            currentUser = user;
+            const notes = getNotes();
+            let changed = false;
+            notes.forEach(n => { if (!n.ownerId) { n.ownerId = user.id; n.ownerName = user.name; changed = true; } });
+            if (changed) saveNotesToStorage(notes);
+
+            document.getElementById("auth").style.display = "none";
+            document.getElementById("app").style.display = "block";
+            document.getElementById("user-name").textContent = user.name;
+            ["a-pass", "a-id", "a-name", "a-email", "a-phone"].forEach(i => document.getElementById(i).value = "");
+            if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+            initAssistant();
+            resetForm();
+            renderNotes();
+            checkReminders();
+        }
+
+        function logout() {
+            localStorage.removeItem(SESSION_KEY);
+            currentUser = null;
+            activeAlerts = [];
+            stopRinging();
+            resetAssistantUI();
+            document.getElementById("toasts").innerHTML = "";
+            document.getElementById("app").style.display = "none";
+            document.getElementById("auth").style.display = "grid";
+            setMode("login");
+        }
+
+        /* ================= Dữ liệu ghi chú ================= */
+        function getNotes() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function saveNotesToStorage(notes) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+                return true;
+            } catch (e) {
+                alert("Bộ nhớ trình duyệt đã đầy! Hãy xóa bớt ảnh hoặc ghi chú rồi thử lại.");
+                return false;
+            }
+        }
+
+        function isVisible(n) {
+            if (!currentUser) return false;
+            if (n.ownerId === currentUser.id) return true;
+            const mine = [currentUser.email, currentUser.phone].filter(Boolean);
+            return (n.sharedWith || []).some(s => mine.includes(s));
+        }
+
+        function visibleNotes() {
+            return getNotes().filter(isVisible);
+        }
+
+        /* ================= Màu / ký hiệu quan trọng ================= */
+        const MARKS = {
+            star:  { sym: "⭐", name: "Quan trọng", color: "#eab308", bg: "#fefce8" },
+            fire:  { sym: "🔥", name: "Khẩn cấp",   color: "#dc2626", bg: "#fef2f2" },
+            warn:  { sym: "⚠️", name: "Lưu ý",      color: "#ea580c", bg: "#fff7ed" },
+            todo:  { sym: "✅", name: "Cần làm",    color: "#16a34a", bg: "#f0fdf4" },
+            heart: { sym: "💜", name: "Cá nhân",    color: "#9333ea", bg: "#faf5ff" },
+            study: { sym: "💙", name: "Học tập",    color: "#2563eb", bg: "#eff6ff" }
+        };
+        let formMark = "star";
+        const mk = n => MARKS[n.mark] || MARKS.star;
+
+        function renderMarkPicker() {
+            document.getElementById("mark-picker").innerHTML = Object.entries(MARKS).map(([k, m]) =>
+                `<button type="button" class="mark-opt ${k === formMark ? "sel" : ""}" style="--mc:${m.color};--mbg:${m.bg}" onclick="selectMark('${k}')">${m.sym} ${m.name}</button>`).join("");
+        }
+
+        function selectMark(k) {
+            formMark = k;
+            renderMarkPicker();
+        }
+
+        function toggleMarkGroup() {
+            const on = document.getElementById("note-important").checked;
+            document.getElementById("mark-group").style.display = on ? "block" : "none";
+            if (on) toggleExtraDrawer(true);
+        }
+
+        /* ================= Chia sẻ ================= */
+        function addShare() {
+            const input = document.getElementById("share-input");
+            const raw = input.value.trim();
+            if (!raw) return true;
+            const v = normContact(raw);
+            if (!v) { alert("Vui lòng nhập Gmail hoặc số điện thoại hợp lệ!"); return false; }
+            if (v === currentUser.email || v === currentUser.phone) { alert("Đây là tài khoản của chính bạn."); return false; }
+            if (formShare.includes(v)) { alert("Người này đã có trong danh sách."); return false; }
+            formShare.push(v);
+            input.value = "";
+            renderChips();
+            return true;
+        }
+
+        function removeShare(i) {
+            formShare.splice(i, 1);
+            renderChips();
+        }
+
+        function renderChips() {
+            document.getElementById("share-chips").innerHTML = formShare.map((s, i) =>
+                `<span class="chip">${escapeHTML(s)}<b onclick="removeShare(${i})">×</b></span>`).join("");
+        }
+
+        /* ================= Gửi thư thông báo khi thêm Gmail ================= */
+        const EMAIL_CFG = { serviceId: "", templateId: "", publicKey: "" };
+        const emailReady = () => Boolean(EMAIL_CFG.serviceId && EMAIL_CFG.templateId && EMAIL_CFG.publicKey);
+
+        function infoToast(icon, html, btnLabel, onBtn, ms = 10000) {
+            const el = document.createElement("div");
+            el.className = "toast";
+            el.innerHTML = `<span class="ic">${icon}</span><div>${html}${btnLabel ? `<div class="toast-btns"><button class="t-act">${btnLabel}</button></div>` : ""}</div>`;
+            if (btnLabel) el.querySelector(".t-act").onclick = () => { onBtn(); el.remove(); };
+            document.getElementById("toasts").appendChild(el);
+            setTimeout(() => el.remove(), ms);
+        }
+
+        function mailParts(note) {
+            const plain = stripTags(note.content);
+            const subject = `${currentUser.name} đã chia sẻ ghi chú "${note.title}" với bạn`;
+            const body = `Xin chào,\n\n${currentUser.name} (${currentUser.email}) vừa thêm bạn vào một ghi chú trên My Notes.\n\n` +
+                `Tiêu đề: ${note.title}\nNội dung: ${plain || "(không có nội dung)"}\n` +
+                `Hẹn nhắc: ${note.remindAt ? formatDate(note.remindAt) : "Không có"}\n\n` +
+                `Truy cập: ${location.href.split("#")[0]}`;
+            return { subject, body };
+        }
+
+        async function sendShareEmail(note, to) {
+            const { subject, body } = mailParts(note);
+            const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    service_id: EMAIL_CFG.serviceId,
+                    template_id: EMAIL_CFG.templateId,
+                    user_id: EMAIL_CFG.publicKey,
+                    template_params: {
+                        to_email: to, subject, message: body,
+                        from_name: currentUser.name, reply_to: currentUser.email,
+                        note_title: note.title, note_content: stripTags(note.content) || "(không có nội dung)",
+                        remind_at: note.remindAt ? formatDate(note.remindAt) : "Không có",
+                        app_url: location.href.split("#")[0]
+                    }
+                })
+            });
+            if (!res.ok) throw new Error(await res.text());
+        }
+
+        function openGmailCompose(note, to) {
+            const { subject, body } = mailParts(note);
+            window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, "_blank");
+        }
+
+        async function notifyShared(note, list) {
+            for (const to of list) {
+                if (emailReady()) {
+                    try {
+                        await sendShareEmail(note, to);
+                        infoToast("✉️", `<b>Đã gửi thư</b><br><small>Thông báo tới ${escapeHTML(to)}</small>`);
+                        continue;
+                    } catch (e) {}
+                }
+                infoToast("✉️", `<b>Gửi thông báo tới ${escapeHTML(to)}</b><br><small>Bấm để soạn thư sẵn trong Gmail.</small>`,
+                    "Soạn thư", () => openGmailCompose(note, to), 20000);
+            }
+        }
+
+        /* ================= Hình ảnh trong ghi chú ================= */
+        const MAX_IMG = 5;
+
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const fr = new FileReader();
+                fr.onerror = reject;
+                fr.onload = () => {
+                    const img = new Image();
+                    img.onerror = reject;
+                    img.onload = () => {
+                        const k = Math.min(1, 900 / Math.max(img.width, img.height));
+                        const c = document.createElement("canvas");
+                        c.width = Math.round(img.width * k);
+                        c.height = Math.round(img.height * k);
+                        const ctx = c.getContext("2d");
+                        ctx.fillStyle = "#fff";
+                        ctx.fillRect(0, 0, c.width, c.height);
+                        ctx.drawImage(img, 0, 0, c.width, c.height);
+                        resolve(c.toDataURL("image/jpeg", 0.72));
+                    };
+                    img.src = fr.result;
+                };
+                fr.readAsDataURL(file);
+            });
+        }
+
+        function addImages(files) {
+            const list = [...files].filter(f => f.type.startsWith("image/"));
+            if (!list.length) return;
+            const room = MAX_IMG - formImages.length;
+            if (room <= 0) { alert(`Mỗi ghi chú tối đa ${MAX_IMG} ảnh.`); return; }
+            if (list.length > room) alert(`Chỉ thêm được ${room} ảnh nữa (tối đa ${MAX_IMG} ảnh).`);
+            list.slice(0, room).forEach(f => compressImage(f)
+                .then(d => { formImages.push(d); renderFormImages(); })
+                .catch(() => alert("Không đọc được ảnh: " + f.name)));
+        }
+
+        function pasteImg(e) {
+            const f = [...((e.clipboardData && e.clipboardData.files) || [])].filter(x => x.type.startsWith("image/"));
+            if (f.length) { e.preventDefault(); addImages(f); }
+        }
+
+        function removeFormImage(i) { formImages.splice(i, 1); renderFormImages(); }
+
+        function renderFormImages() {
+            document.getElementById("img-preview").innerHTML = formImages.map((d, i) =>
+                `<div class="img-thumb"><img src="${d}" alt="Ảnh ${i + 1}" onclick="openLightbox(this.src)"><b onclick="removeFormImage(${i})">×</b></div>`).join("");
+        }
+
+        function openLightbox(src) {
+            document.getElementById("lightbox-img").src = src;
+            document.getElementById("lightbox").style.display = "flex";
+        }
+
+        /* ================= Nhắc hẹn (chuông) ================= */
+        let audioCtx = null, ringTimer = null, titleTimer = null;
+        const BASE_TITLE = document.title;
+
+        function toLocalInput(ts) {
+            const d = new Date(ts - new Date(ts).getTimezoneOffset() * 60000);
+            return d.toISOString().slice(0, 16);
+        }
+
+        function unlockAudio() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === "suspended") audioCtx.resume();
+            } catch (e) {}
+        }
+        ["click", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
+
+        function beep() {
+            try {
+                unlockAudio();
+                if (!audioCtx) return;
+                [0, 0.3, 0.6].forEach(t => {
+                    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    const st = audioCtx.currentTime + t;
+                    o.type = "sine"; o.frequency.value = 880;
+                    o.connect(g); g.connect(audioCtx.destination);
+                    g.gain.setValueAtTime(0.3, st);
+                    g.gain.exponentialRampToValueAtTime(0.001, st + 0.25);
+                    o.start(st); o.stop(st + 0.26);
+                });
+            } catch (e) {}
+        }
+
+        function startRinging() {
+            if (ringTimer) return;
+            beep();
+            ringTimer = setInterval(() => {
+                if (!activeAlerts.length) stopRinging(); else beep();
+            }, 5000);
+            let on = false;
+            titleTimer = setInterval(() => {
+                on = !on;
+                document.title = on ? "🔔 Đến hẹn rồi!" : BASE_TITLE;
+            }, 1000);
+        }
+
+        function stopRinging() {
+            clearInterval(ringTimer); clearInterval(titleTimer);
+            ringTimer = titleTimer = null;
+            document.title = BASE_TITLE;
+        }
+
+        function checkReminders() {
+            if (!currentUser) return;
+            const notes = getNotes();
+            const now = Date.now();
+
+            activeAlerts = activeAlerts.filter(id => {
+                const ok = notes.some(n => n.id === id && isVisible(n) && !n.deleted);
+                if (!ok) { const t = document.querySelector(`.toast[data-id="${id}"]`); if (t) t.remove(); }
+                return ok;
+            });
+
+            notes.forEach(n => {
+                if (!isVisible(n) || n.deleted || !n.remindAt || n.remindAt > now) return;
+                if ((n.notified || []).includes(currentUser.id)) return;
+                if (activeAlerts.includes(n.id)) return;
+                activeAlerts.push(n.id);
+                pushToast(n);
+                if ("Notification" in window && Notification.permission === "granted") {
+                    new Notification("🔔 Nhắc hẹn: " + n.title, { body: stripTags(n.content).slice(0, 80) });
+                }
+            });
+            updateBell();
+            renderReminderPanel();
+            if (activeAlerts.length) startRinging(); else stopRinging();
+        }
+
+        function pushToast(n) {
+            const old = document.querySelector(`.toast[data-id="${n.id}"]`);
+            if (old) old.remove();
+            const el = document.createElement("div");
+            el.className = "toast";
+            el.dataset.id = n.id;
+            el.innerHTML = `<span class="ic">🔔</span><div><b>${escapeHTML(n.title)}</b><br><small>Đã tới hẹn: ${formatDate(n.remindAt)}</small><div class="toast-btns"><button class="t-ok">Đã xem</button><button class="t-snooze">Báo lại 5 phút</button></div></div>`;
+            el.querySelector(".t-ok").onclick = () => dismissAlert(n.id);
+            el.querySelector(".t-snooze").onclick = () => snoozeAlert(n.id, 5);
+            document.getElementById("toasts").appendChild(el);
+        }
+
+        function closeAlert(id) {
+            activeAlerts = activeAlerts.filter(x => x !== id);
+            const t = document.querySelector(`.toast[data-id="${id}"]`);
+            if (t) t.remove();
+            updateBell();
+            if (!activeAlerts.length) stopRinging();
+        }
+
+        function dismissAlert(id) {
+            const notes = getNotes();
+            const n = notes.find(x => x.id === id);
+            if (n) {
+                n.notified = n.notified || [];
+                if (!n.notified.includes(currentUser.id)) n.notified.push(currentUser.id);
+                saveNotesToStorage(notes);
+            }
+            closeAlert(id);
+            renderReminderPanel();
+        }
+
+        function snoozeAlert(id, minutes) {
+            const notes = getNotes();
+            const n = notes.find(x => x.id === id);
+            if (n) {
+                n.remindAt = Date.now() + minutes * 60000;
+                n.notified = [];
+                saveNotesToStorage(notes);
+            }
+            closeAlert(id);
+            renderNotes();
+        }
+
+        function updateBell() {
+            const b = document.getElementById("bell-badge");
+            b.textContent = activeAlerts.length;
+            b.style.display = activeAlerts.length ? "grid" : "none";
+            document.getElementById("bell-btn").classList.toggle("ring", activeAlerts.length > 0);
+        }
+
+        function showDue() {
+            if (!activeAlerts.length) { alert("Hiện chưa có nhắc hẹn nào đến hạn 🔔"); return; }
+            const notes = getNotes();
+            activeAlerts.forEach(id => { const n = notes.find(x => x.id === id); if (n) pushToast(n); });
+        }
+
+        function renderReminderPanel() {
+            const today = new Date().toDateString();
+            const list = visibleNotes().filter(n => !n.deleted && n.remindAt && new Date(n.remindAt).toDateString() === today)
+                .sort((a, b) => a.remindAt - b.remindAt);
+            document.getElementById("reminder-list").innerHTML = list.length
+                ? list.map(n => `<div class="rem-item">${n.remindAt <= Date.now() ? "✅" : "⏰"} <b>${escapeHTML(n.title)}</b><small>${new Date(n.remindAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("")
+                : '<div class="rem-item" style="border-left-color:#94a3b8;color:#64748b">Không có nhắc hẹn hôm nay 🎉</div>';
+        }
+
+        /* ================= Lưu, Sửa, Xóa, Thùng rác ================= */
+        function sanitizeHTML(html) {
+            const tmp = document.createElement("div");
+            tmp.innerHTML = html;
+            tmp.querySelectorAll("script,iframe,object,embed,style").forEach(el => el.remove());
+            tmp.querySelectorAll("*").forEach(el => {
+                [...el.attributes].forEach(attr => {
+                    if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
+                        el.removeAttribute(attr.name);
+                    }
+                });
+            });
+            return tmp.innerHTML;
+        }
+
+        function stripTags(html) {
+            const tmp = document.createElement("div");
+            tmp.innerHTML = html || "";
+            return (tmp.innerText || tmp.textContent || "").trim();
+        }
+
+        function saveNote() {
+            const idVal = document.getElementById("note-id").value;
+            const titleVal = document.getElementById("note-title").value.trim();
+            const editorEl = document.getElementById("note-content");
+            const plainContent = getEditorPlainText().trim();
+            const htmlContent = sanitizeHTML(editorEl.innerHTML.trim());
+            const categoryVal = document.getElementById("note-category").value || "personal";
+            const importantVal = document.getElementById("note-important").checked;
+            const remindStr = document.getElementById("note-remind").value;
+            const remindVal = remindStr ? new Date(remindStr).getTime() : null;
+
+            if (!titleVal && !plainContent && !formImages.length) {
+                alert("Vui lòng nhập tiêu đề hoặc nội dung ghi chú!");
+                return;
+            }
+
+            if (remindVal && remindVal <= Date.now() &&
+                !confirm("Giờ hẹn đã qua nên chuông sẽ kêu ngay. Bạn vẫn muốn lưu?")) return;
+
+            if (!addShare()) return;
+
+            const notes = getNotes();
+            const now = Date.now();
+            let prevShare = [], mailNote = null;
+
+            if (idVal) {
+                const idx = notes.findIndex(n => n.id === Number(idVal));
+                if (idx !== -1) {
+                    notes[idx].title = titleVal || "Không có tiêu đề";
+                    notes[idx].content = plainContent ? htmlContent : "";
+                    notes[idx].isHtml = true;
+                    notes[idx].category = categoryVal;
+                    notes[idx].important = importantVal;
+                    notes[idx].mark = formMark;
+                    notes[idx].images = formImages.slice();
+                    notes[idx].updatedAt = now;
+                    notes[idx].deleted = false;
+                    if (notes[idx].remindAt !== remindVal) notes[idx].notified = [];
+                    notes[idx].remindAt = remindVal;
+                    if (notes[idx].ownerId === currentUser.id) {
+                        prevShare = notes[idx].sharedWith || [];
+                        notes[idx].sharedWith = formShare.slice();
+                        mailNote = notes[idx];
+                    }
+                }
+            } else {
+                notes.push({
+                    id: now,
+                    title: titleVal || "Không có tiêu đề",
+                    content: plainContent ? htmlContent : "",
+                    isHtml: true,
+                    category: categoryVal,
+                    important: importantVal,
+                    mark: formMark,
+                    images: formImages.slice(),
+                    createdAt: now,
+                    updatedAt: now,
+                    ownerId: currentUser.id,
+                    ownerName: currentUser.name,
+                    remindAt: remindVal,
+                    notified: [],
+                    sharedWith: formShare.slice(),
+                    deleted: false
+                });
+                mailNote = notes[notes.length - 1];
+            }
+
+            if (!saveNotesToStorage(notes)) return;
+            const toMail = mailNote ? (mailNote.sharedWith || []).filter(x => x.includes("@") && !prevShare.includes(x)) : [];
+            resetForm();
+            renderNotes();
+            checkReminders();
+            if (toMail.length) notifyShared(mailNote, toMail);
+        }
+
+        function toggleImportant(id) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            note.important = !note.important;
+            note.updatedAt = Date.now();
+            saveNotesToStorage(notes);
+            renderNotes();
+        }
+
+        function editNote(id) {
+            const note = getNotes().find(n => n.id === id);
+            if (!note) return;
+
+            document.getElementById("note-id").value = note.id;
+            document.getElementById("note-title").value = note.title;
+            document.getElementById("note-category").value = note.category || "personal";
+            const editor = document.getElementById("note-content");
+            if (note.isHtml) editor.innerHTML = sanitizeHTML(note.content);
+            else editor.innerText = note.content || "";
+            updateEditorStats();
+
+            document.getElementById("note-important").checked = Boolean(note.important);
+            formMark = note.mark || "star";
+            renderMarkPicker();
+            toggleMarkGroup();
+            document.getElementById("note-remind").value = note.remindAt ? toLocalInput(note.remindAt) : "";
+            formShare = (note.sharedWith || []).slice();
+            renderChips();
+            if (note.remindAt || formShare.length || note.important) toggleExtraDrawer(true);
+
+            formImages = (note.images || []).slice();
+            renderFormImages();
+            document.getElementById("save-btn").textContent = "Cập Nhật";
+            document.getElementById("cancel-btn").style.display = "inline-block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function moveToTrash(id) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            note.deleted = true;
+            note.updatedAt = Date.now();
+            saveNotesToStorage(notes);
+            renderNotes();
+            checkReminders();
+        }
+
+        function restoreNote(id) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            note.deleted = false;
+            note.updatedAt = Date.now();
+            saveNotesToStorage(notes);
+            renderNotes();
+        }
+
+        function deleteForever(id) {
+            if (!confirm("Xóa vĩnh viễn ghi chú này? Không thể khôi phục!")) return;
+            const filtered = getNotes().filter(n => n.id !== id);
+            saveNotesToStorage(filtered);
+            renderNotes();
+        }
+
+        function resetForm() {
+            document.getElementById("note-id").value = "";
+            document.getElementById("note-title").value = "";
+            document.getElementById("note-content").innerHTML = "";
+            updateEditorStats();
+            if (["personal", "work", "ideas"].includes(currentNav)) {
+                document.getElementById("note-category").value = currentNav;
+            }
+            document.getElementById("note-important").checked = false;
+            formMark = "star";
+            renderMarkPicker();
+            toggleMarkGroup();
+            toggleExtraDrawer(false);
+            document.getElementById("note-remind").value = "";
+            document.getElementById("share-input").value = "";
+            formShare = [];
+            renderChips();
+            formImages = [];
+            renderFormImages();
+            document.getElementById("img-input").value = "";
+            document.getElementById("save-btn").textContent = "Lưu Ghi Chú";
+            document.getElementById("cancel-btn").style.display = "none";
+            document.getElementById("editor-card").classList.remove("fullscreen");
+        }
+
+        function formatDate(ts) {
+            return new Date(ts).toLocaleString("vi-VN", {
+                hour: "2-digit",
+                minute: "2-digit",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            });
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                "'": "&#39;",
+                '"': "&quot;"
+            }[ch]));
+        }
+
+        function renderNotes() {
+            updateNavCounts();
+            let notes = visibleNotes();
+            const sortBy = document.getElementById("sort-select").value;
+            const onlyImportant = document.getElementById("only-important").checked;
+            const q = document.getElementById("search-input").value.trim().toLowerCase();
+            const container = document.getElementById("notes-container");
+
+            if (currentNav === "trash") {
+                notes = notes.filter(n => n.deleted && n.ownerId === currentUser.id);
+            } else {
+                notes = notes.filter(n => !n.deleted);
+                if (currentNav === "shared") {
+                    notes = notes.filter(n => n.ownerId !== currentUser.id || (n.sharedWith && n.sharedWith.length));
+                } else if (currentNav === "reminders") {
+                    notes = notes.filter(n => Boolean(n.remindAt));
+                } else if (currentNav === "favorite") {
+                    notes = notes.filter(n => Boolean(n.important));
+                } else if (["personal", "work", "ideas"].includes(currentNav)) {
+                    notes = notes.filter(n => (n.category || "personal") === currentNav);
+                }
+            }
+
+            const totalImportant = notes.filter(n => n.important).length;
+            document.getElementById("note-count").textContent = notes.length;
+            document.getElementById("important-count").textContent = totalImportant;
+
+            if (onlyImportant) {
+                notes = notes.filter(n => n.important);
+            }
+            if (q) {
+                notes = notes.filter(n => (n.title + " " + stripTags(n.content)).toLowerCase().includes(q));
+            }
+
+            notes.sort((a, b) => {
+                if (sortBy === "important_newest") {
+                    const impDiff = Number(Boolean(b.important)) - Number(Boolean(a.important));
+                    if (impDiff !== 0) return impDiff;
+                    return b.updatedAt - a.updatedAt;
+                }
+                if (sortBy === "newest") return b.updatedAt - a.updatedAt;
+                if (sortBy === "oldest") return a.updatedAt - b.updatedAt;
+                if (sortBy === "az") return a.title.localeCompare(b.title, "vi");
+                if (sortBy === "za") return b.title.localeCompare(a.title, "vi");
+                return 0;
+            });
+
+            renderReminderPanel();
+
+            if (notes.length === 0) {
+                container.innerHTML = `<div class="empty-state">${currentNav === "trash" ? "Thùng rác đang trống 🧹" : "Chưa có ghi chú nào trong mục này ✨"}</div>`;
+                return;
+            }
+
+            container.innerHTML = notes.map(note => {
+                const mine = note.ownerId === currentUser.id;
+                const due = note.remindAt && note.remindAt <= Date.now();
+                const contentHTML = note.isHtml ? sanitizeHTML(note.content) : escapeHTML(note.content);
+                const catLabel = CAT_LABELS[note.category || "personal"] || CAT_LABELS.personal;
+                return `
+                <div class="note-card ${note.important ? "important" : ""}" ${note.important ? `style="--mc:${mk(note).color};--mbg:${mk(note).bg}"` : ""}>
+                    <div>
+                        <span class="note-cat-tag">${catLabel}</span>
+                        <div class="note-header">
+                            <h3 class="note-title">${escapeHTML(note.title)}</h3>
+                            ${note.important ? `<span class="badge-important" style="background:${mk(note).color};color:#fff">${mk(note).sym} ${mk(note).name}</span>` : ""}
+                        </div>
+                        <div class="note-content">${contentHTML}</div>
+                        ${(note.images || []).length ? `<div class="note-imgs">${note.images.map(src => `<img src="${src}" alt="Ảnh ghi chú" onclick="openLightbox(this.src)">`).join("")}</div>` : ""}
+                        ${note.remindAt ? `<div class="note-meta ${due ? "due" : ""}">🔔 Hẹn: ${formatDate(note.remindAt)}${due ? " (đã đến hạn)" : ""}</div>` : ""}
+                        ${!mine ? `<div class="note-meta">👤 Được chia sẻ bởi ${escapeHTML(note.ownerName || "")}</div>` : ""}
+                        ${(note.sharedWith || []).length ? `<div class="chips" style="margin:0 0 8px">${note.sharedWith.map(s => `<span class="chip">👥 ${escapeHTML(s)}</span>`).join("")}</div>` : ""}
+                    </div>
+                    <div class="note-footer">
+                        <span>${formatDate(note.updatedAt)}</span>
+                        <div class="note-actions">
+                            ${note.deleted ? `
+                                <button class="btn-restore" onclick="restoreNote(${note.id})">Khôi phục</button>
+                                <button class="btn-delete" onclick="deleteForever(${note.id})">Xóa hẳn</button>
+                            ` : `
+                                <button class="btn-star ${note.important ? "active" : ""}" title="Yêu thích" onclick="toggleImportant(${note.id})">${note.important ? "★" : "☆"}</button>
+                                <button class="btn-edit" onclick="editNote(${note.id})">Sửa</button>
+                                ${mine ? `<button class="btn-delete" onclick="moveToTrash(${note.id})">Xóa</button>` : ""}
+                            `}
+                        </div>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        /* ================= Trợ lý ảo ================= */
+        const CHAT_KEY = "personal_notes_chat_";
+        let chat = { open: false, msgs: [] };
+
+        const HELP_TEXT = "Mình có thể giúp bạn:\n" +
+            "• Tạo ghi chú: “Tạo ghi chú Mua sữa: 2 hộp”\n" +
+            "• Đặt nhắc hẹn: “Nhắc tôi họp lúc 15h30 ngày mai”\n" +
+            "• Tìm kiếm: “Tìm ghi chú họp”\n" +
+            "• Xem: “Hôm nay có gì?”, “Ghi chú quan trọng”, “Tóm tắt”\n" +
+            "• Xóa: “Xóa ghi chú Mua sữa”";
+
+        const vnorm = s => String(s).normalize("NFC").normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+
+        function cut(s, n, re) {
+            const m = n.match(re);
+            if (!m) return [s, n, null];
+            const a = m.index, b = a + m[0].length;
+            return [s.slice(0, a) + " " + s.slice(b), n.slice(0, a) + " " + n.slice(b), m];
+        }
+
+        function welcomeMsg() {
+            return { role: "bot", t: Date.now(), text: `Xin chào ${currentUser.name}! 👋 Mình là trợ lý ghi chú của bạn.\n\n${HELP_TEXT}` };
+        }
+
+        function loadChat() {
+            chat = { open: false, msgs: [] };
+            try {
+                const r = JSON.parse(localStorage.getItem(CHAT_KEY + currentUser.id));
+                if (r && Array.isArray(r.msgs)) chat = { open: Boolean(r.open), msgs: r.msgs };
+            } catch (e) {}
+        }
+
+        function saveChat() {
+            if (!currentUser) return;
+            chat.msgs = chat.msgs.slice(-100);
+            try { localStorage.setItem(CHAT_KEY + currentUser.id, JSON.stringify(chat)); } catch (e) {}
+        }
+
+        function initAssistant() {
+            loadChat();
+            if (!chat.msgs.length) chat.msgs.push(welcomeMsg());
+            saveChat();
+            renderChat();
+        }
+
+        function resetAssistantUI() {
+            chat = { open: false, msgs: [] };
+            document.getElementById("ai-panel").classList.remove("open");
+            document.getElementById("ai-msgs").innerHTML = "";
+        }
+
+        function renderChat() {
+            document.getElementById("ai-panel").classList.toggle("open", chat.open);
+            const box = document.getElementById("ai-msgs");
+            box.innerHTML = chat.msgs.map(m => `<div class="ai-msg ${m.role}">${escapeHTML(m.text)}</div>`).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function addMsg(role, text) {
+            chat.msgs.push({ role, text, t: Date.now() });
+            saveChat();
+            renderChat();
+        }
+
+        function toggleAssistant() {
+            chat.open = !chat.open;
+            saveChat();
+            renderChat();
+            if (chat.open) document.getElementById("ai-input").focus();
+        }
+
+        function clearChat() {
+            if (!confirm("Xóa toàn bộ lịch sử trò chuyện với trợ lý?")) return;
+            chat.msgs = [welcomeMsg()];
+            saveChat();
+            renderChat();
+        }
+
+        function runChat(text) {
+            const uid = currentUser.id;
+            addMsg("user", text);
+            setTimeout(() => {
+                if (!currentUser || currentUser.id !== uid) return;
+                let reply;
+                try { reply = assistantReply(text); }
+                catch (err) { reply = "Xin lỗi, mình gặp lỗi khi xử lý yêu cầu này 😅"; }
+                addMsg("bot", reply);
+            }, 350);
+        }
+
+        function sendChat(e) {
+            e.preventDefault();
+            const input = document.getElementById("ai-input");
+            const text = input.value.trim();
+            if (!text) return false;
+            input.value = "";
+            runChat(text);
+            return false;
+        }
+
+        function noteLines(list, max = 6) {
+            const sorted = list.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+            return sorted.slice(0, max).map(x =>
+                `• ${x.important ? mk(x).sym + " " : ""}${x.title}${x.remindAt ? ` (🔔 ${formatDate(x.remindAt)})` : ""}`).join("\n") +
+                (sorted.length > max ? `\n… và ${sorted.length - max} ghi chú khác` : "");
+        }
+
+        function extractWhen(r, n) {
+            let tm, dm;
+            [r, n, tm] = cut(r, n, /(?:\b(?:vao|luc|tai)\s+)?\b(\d{1,2})\s*(?:h|:|gio)\s*(\d{1,2})?\s*(?:phut)?(?:\s*(sang|chieu|toi|trua)\b)?/);
+            [r, n, dm] = cut(r, n, /(?:\bvao\s+)?(?:\bngay\s+)?\b(hom nay|ngay mai|ngay kia|(\d{1,2})\s*[\/-]\s*(\d{1,2}))\b/);
+            if (!tm && !dm) return { r, n, ts: null };
+
+            const d = new Date();
+            d.setSeconds(0, 0);
+            if (dm) {
+                const k = dm[1];
+                if (/mai/.test(k)) d.setDate(d.getDate() + 1);
+                else if (/kia/.test(k)) d.setDate(d.getDate() + 2);
+                else if (dm[2]) d.setMonth(+dm[3] - 1, +dm[2]);
+            }
+            if (tm) {
+                let h = +tm[1];
+                const mi = +(tm[2] || 0);
+                if ((tm[3] === "chieu" || tm[3] === "toi") && h < 12) h += 12;
+                if (h > 23 || mi > 59) return { r, n, ts: null };
+                d.setHours(h, mi);
+            } else {
+                d.setHours(8, 0);
+            }
+            if (d.getTime() <= Date.now()) {
+                if (!dm) d.setDate(d.getDate() + 1);
+                else if (dm[2]) d.setFullYear(d.getFullYear() + 1);
+            }
+            return { r, n, ts: d.getTime() };
+        }
+
+        function addNoteFromAI(title, content, important, ts) {
+            const notes = getNotes(), now = Date.now();
+            notes.push({
+                id: now, title: title || "Không có tiêu đề", content, isHtml: false, category: "personal",
+                important, mark: "star", createdAt: now, updatedAt: now, ownerId: currentUser.id,
+                ownerName: currentUser.name, remindAt: ts || null, notified: [], sharedWith: [], deleted: false
+            });
+            saveNotesToStorage(notes);
+            renderNotes();
+            checkReminders();
+            return `✅ Đã tạo ghi chú “${title}”${important ? " ⭐ (yêu thích)" : ""}${ts ? `\n🔔 Nhắc lúc ${formatDate(ts)}` : ""}`;
+        }
+
+        const trimPunc = s => s.replace(/^[\s:,\-–.]+|[\s:,\-–.]+$/g, "");
+
+        function aiRemind(r, n) {
+            const w = extractWhen(r, n);
+            const title = trimPunc(w.r);
+            if (!title) return "Bạn muốn mình nhắc việc gì? Ví dụ: “Nhắc tôi họp lúc 15h30 ngày mai”.";
+            if (!w.ts) return "Bạn muốn được nhắc vào lúc nào? Ví dụ: “Nhắc tôi " + title + " lúc 15h30 ngày mai”.";
+            return addNoteFromAI(title, "", false, w.ts);
+        }
+
+        function aiCreate(r, n) {
+            let mm;
+            [r, n, mm] = cut(r, n, /\(?\bquan trong\b\)?/);
+            const important = Boolean(mm);
+            const w = extractWhen(r, n);
+            r = trimPunc(w.r);
+            if (!r) return "Bạn muốn ghi chú nội dung gì? Ví dụ: “Tạo ghi chú Mua sữa: 2 hộp sữa tươi”.";
+            let title = r, content = "";
+            const i = r.search(/[:\n]/);
+            if (i > 0) { title = r.slice(0, i).trim(); content = r.slice(i + 1).trim(); }
+            return addNoteFromAI(title, content, important, w.ts);
+        }
+
+        function aiDelete(q) {
+            q = q.replace(/["“”']/g, "").trim();
+            if (!q) return "Bạn muốn xóa ghi chú nào? Ví dụ: “Xóa ghi chú Mua sữa”.";
+            const found = getNotes().filter(x => !x.deleted && x.ownerId === currentUser.id && vnorm(x.title).includes(q));
+            if (!found.length) return `Mình không thấy ghi chú nào của bạn có tiêu đề chứa “${q}”.`;
+            if (found.length > 1) return `Có ${found.length} ghi chú khớp, bạn nói rõ hơn nhé:\n${noteLines(found)}`;
+            const note = found[0];
+            moveToTrash(note.id);
+            return `🗑️ Đã chuyển ghi chú “${note.title}” vào Thùng rác.`;
+        }
+
+        function findNotes(q) {
+            return visibleNotes().filter(x => !x.deleted && vnorm(x.title + " " + stripTags(x.content)).includes(q));
+        }
+
+        function assistantReply(input) {
+            const raw = input.trim().normalize("NFC");
+            const n = vnorm(raw);
+            let m;
+
+            if ((m = n.match(/^(?:hay\s+)?nhac\s+(?!hen)(?:(?:toi|minh|em)\b)?\s*/)))
+                return aiRemind(raw.slice(m[0].length), n.slice(m[0].length));
+
+            if ((m = n.match(/^(?:hay\s+|vui long\s+)?(?:tao|them|ghi|luu|viet)\s+(?:cho toi\s+)?(?:mot\s+)?(?:ghi chu|note)\s*(?:moi)?\s*[:\-]?\s*/)))
+                return aiCreate(raw.slice(m[0].length), n.slice(m[0].length));
+
+            if ((m = n.match(/^(?:hay\s+)?(?:xoa|go bo)\s+(?:ghi chu|note)\s*/)))
+                return aiDelete(n.slice(m[0].length));
+
+            if ((m = n.match(/^(?:hay\s+)?(?:tim kiem|tim|search)\s+(?:ghi chu\s+)?(?:ve\s+)?(.+)$/))) {
+                const q = m[1].replace(/["“”']/g, "").trim();
+                const found = findNotes(q);
+                return found.length ? `🔍 Tìm thấy ${found.length} ghi chú:\n${noteLines(found)}` : `Không có ghi chú nào chứa “${q}”.`;
+            }
+
+            if (/hom nay|nhac hen|sap toi|lich/.test(n)) {
+                const vis = visibleNotes().filter(x => !x.deleted), now = Date.now(), today = new Date().toDateString();
+                const td = vis.filter(x => x.remindAt && new Date(x.remindAt).toDateString() === today).sort((a, b) => a.remindAt - b.remindAt);
+                const up = vis.filter(x => x.remindAt && x.remindAt > now && new Date(x.remindAt).toDateString() !== today).sort((a, b) => a.remindAt - b.remindAt);
+                let out = td.length
+                    ? `📅 Hôm nay bạn có ${td.length} nhắc hẹn:\n` + td.map(x => `${x.remindAt <= now ? "✅" : "⏰"} ${new Date(x.remindAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} – ${x.title}`).join("\n")
+                    : "🎉 Hôm nay bạn không có nhắc hẹn nào.";
+                if (up.length) out += "\n\nSắp tới:\n" + up.slice(0, 3).map(x => `• ${formatDate(x.remindAt)} – ${x.title}`).join("\n");
+                return out;
+            }
+
+            if (/quan trong|yeu thich/.test(n)) {
+                const list = visibleNotes().filter(x => !x.deleted && x.important);
+                return list.length ? `⭐ Bạn có ${list.length} ghi chú yêu thích:\n${noteLines(list)}` : "Bạn chưa có ghi chú yêu thích nào.";
+            }
+
+            if (/liet ke|danh sach|bao nhieu|tat ca|tom tat|thong ke|tong quan|moi nhat/.test(n)) {
+                const vis = visibleNotes().filter(x => !x.deleted), now = Date.now();
+                const imp = vis.filter(x => x.important).length;
+                const pending = vis.filter(x => x.remindAt && x.remindAt > now).length;
+                const shared = vis.filter(x => x.ownerId !== currentUser.id).length;
+                return `📊 Bạn có ${vis.length} ghi chú: ${imp} yêu thích, ${pending} nhắc hẹn sắp tới, ${shared} được chia sẻ.` +
+                    (vis.length ? `\n\nMới nhất:\n${noteLines(vis, 5)}` : "");
+            }
+
+            if (/cam on|thanks|thank you/.test(n)) return "Không có gì đâu 💙 Cần gì cứ gọi mình nhé!";
+            if (/^(chao|xin chao|hello|hi|alo)\b/.test(n)) return `Chào ${currentUser.name}! 😊 Hôm nay bạn muốn ghi chú gì?`;
+            if (/giup|help|lam duoc gi|huong dan|co the/.test(n)) return HELP_TEXT;
+
+            const found = n.length >= 2 ? findNotes(n.replace(/[?!.]+$/, "")) : [];
+            if (found.length) return `Mình chưa rõ ý bạn, nhưng có ${found.length} ghi chú liên quan:\n${noteLines(found)}`;
+            return "Mình chưa hiểu yêu cầu này 😅\n\n" + HELP_TEXT;
+        }
+
+        /* ================= Khởi động ================= */
+        document.addEventListener("DOMContentLoaded", () => {
+            const sid = Number(localStorage.getItem(SESSION_KEY));
+            const user = sid && getUsers().find(u => u.id === sid);
+            if (user) {
+                startSession(user);
+            } else {
+                document.getElementById("auth").style.display = "grid";
+                setMode("login");
+            }
+            setInterval(checkReminders, 5000);
+            document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminders(); });
+        });
+    </script>
+</body>
+</html>
